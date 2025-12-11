@@ -1,0 +1,187 @@
+﻿/* העיצוב הראשי של הקונטיינר (זה סטטי ולכן עובד רגיל) */
+.wf-toolbar-container {
+    background-color: #f0f0f0;
+    border-bottom: 1px solid #a0a0a0;
+    display: flex;
+    align-items: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 12px;
+    user-select: none;
+    height: 28px;
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 2px 5px;
+    z-index: auto;
+}
+
+    .wf-toolbar-container.rtl-mode {
+        direction: rtl;
+    }
+
+/* פריטים ברמה הראשונה (גם סטטיים יחסית) */
+.wf-item {
+    display: flex;
+    align-items: center;
+    padding: 1px 1px;
+    cursor: default;
+    border: 1px solid transparent;
+    position: relative;
+    white-space: nowrap;
+}
+
+.wf-toolbar-container:not(.rtl-mode) .wf-item {
+    margin-right: 2px;
+}
+
+.wf-toolbar-container.rtl-mode .wf-item {
+    margin-left: 2px;
+}
+
+.wf-item:hover {
+    background-color: #cce8ff;
+    border: 1px solid #99d1ff;
+}
+
+.wf-item.open {
+    background-color: #cce8ff;
+    border: 1px solid #005a9e;
+}
+
+.wf-item.disabled {
+    color: #a0a0a0;
+    pointer-events: none;
+    filter: grayscale(100%);
+}
+
+.wf-item .icon-only-text {
+    display: none;
+}
+
+
+/* --- מכאן והלאה השינוי הקריטי: ::deep --- */
+/* זה חובה כי הפריטים האלו נוצרים על ידי C# RenderFragment */
+
+/* תפריט נפתח */
+::deep .wf-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    background-color: #f9f9f9;
+    border: 1px solid #999;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+    padding: 2px;
+    min-width: 180px;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+}
+
+.wf-toolbar-container:not(.rtl-mode) ::deep .wf-dropdown-menu {
+    left: 0;
+}
+
+.wf-toolbar-container.rtl-mode ::deep .wf-dropdown-menu {
+    right: 0;
+}
+
+/* תפריטי משנה */
+::deep .wf-dropdown-menu.submenu {
+    top: -2px;
+}
+
+.wf-toolbar-container:not(.rtl-mode) ::deep .wf-dropdown-menu.submenu {
+    left: 100%;
+    margin-left: -1px;
+}
+
+.wf-toolbar-container.rtl-mode ::deep .wf-dropdown-menu.submenu {
+    right: 100%;
+    left: auto;
+    margin-right: -1px;
+}
+
+/* פריט בתוך תפריט */
+::deep .wf-dropdown-item {
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    border: 1px solid transparent;
+    position: relative;
+    color: black;
+}
+
+    ::deep .wf-dropdown-item:hover {
+        background-color: #cce8ff;
+        border: 1px solid #99d1ff;
+    }
+
+/* --- התיקון לאייקונים הענקיים --- */
+::deep .wf-icon {
+    width: 16px !important; /* Force override */
+    height: 16px !important;
+    display: inline-block;
+    object-fit: contain; /* שומר על פרופורציות בתוך ה-16 פיקסל */
+}
+
+.wf-toolbar-container:not(.rtl-mode) ::deep .wf-icon {
+    margin-right: 8px;
+}
+
+.wf-toolbar-container.rtl-mode ::deep .wf-icon {
+    margin-left: 8px;
+}
+
+/* רווחים וטקסטים */
+::deep .wf-spacer {
+    width: 16px;
+}
+
+.wf-toolbar-container:not(.rtl-mode) ::deep .wf-spacer {
+    margin-right: 8px;
+}
+
+.wf-toolbar-container.rtl-mode ::deep .wf-spacer {
+    margin-left: 8px;
+}
+
+::deep .wf-text {
+    flex-grow: 1;
+}
+
+::deep .wf-arrow {
+    font-size: 0.8em;
+}
+
+.wf-toolbar-container:not(.rtl-mode) ::deep .wf-arrow {
+    margin-left: 8px;
+}
+
+.wf-toolbar-container.rtl-mode ::deep .wf-arrow {
+    margin-right: 8px;
+}
+
+/* מפרידים */
+::deep .wf-separator {
+    width: 0;
+    height: 18px;
+    border-left: 1px solid #a0a0a0;
+    border-right: 1px solid #ffffff;
+    margin: 0 4px;
+}
+
+::deep .wf-menu-separator {
+    height: 1px;
+    background-color: #d0d0d0;
+    margin: 4px 2px;
+}
+
+/* Overlay */
+.wf-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 900;
+    background: transparent;
+}

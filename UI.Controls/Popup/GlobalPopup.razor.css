@@ -1,0 +1,57 @@
+﻿.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    /* תיקון: הערך חייב להיות גבוה יותר מ-1002 (הסרגל) ומ-1000 (הודעות שגיאה) */
+    z-index: 3000;
+    /* וידוא שהפופאפ מכסה הכל */
+    display: block;
+}
+
+.popup-content {
+    background: white;
+    padding: 0;
+    border-radius: 8px;
+    width: 500px;
+    max-width: 90%;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    /* מיקום אבסולוטי למרכז */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    /* טריק המרכוז */
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    /* מוודא שהתוכן מעל ה-overlay למקרה של בעיות ספציפיות בדפדפן */
+    z-index: 3001;
+}
+
+/* הוספתי קצת קוד לכותרת כדי שהגרירה תהיה ברורה, אם אתה לא רוצה - תמחק */
+.popup-header {
+    background-color: #0078d4;
+    color: white;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: move;
+}
+
+.popup-body {
+    padding: 15px;
+    overflow-y: auto;
+    max-height: 80vh;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+}

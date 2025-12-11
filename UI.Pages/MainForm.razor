@@ -1,0 +1,80 @@
+﻿@page "/"
+@using TimeTable.Services
+@using TimeTable.UI.Actions
+@using TimeTable.UI.Controls.Menu
+@using TimeTable.UI.Controls.Toolbar
+@using TimeTable.UI.Utils
+@using TimeTable.UI.Controls.BaseTools
+@using TimeTable.Core.Factories
+@using TimeTable.UI.Dialogs
+@inject PanelFactory PanelFactory
+@inject PopupService PopupService
+@inject WindowManager WindowManager
+
+<PageTitle>System Management</PageTitle>
+
+<div class="app-header-wrapper">
+    <!-- Main Menu -->
+    <WinFormsMenu Items="mainMenuItems" EnableRtl="true" ShowText="true" />
+    <!-- Shortcuts Toolbar -->
+    <WinFormsToolbar Items="shortcutItems" EnableRtl="true" ShowText="false" />
+</div>
+
+<!-- Dockview Container -->
+<div @ref="dockviewContainer" class="dockview-host"></div>
+
+<style>
+    .dockview-host {
+        padding-top: 56px; /* Height of 2 toolbars */
+        height: 100vh;
+        width: 100%;
+        box-sizing: border-box;
+    }
+</style>
+
+@code {
+    private ElementReference dockviewContainer;
+    private List<ToolStripItem> mainMenuItems = new();
+    private List<ToolStripItem> shortcutItems = new();
+
+    protected override void OnInitialized()
+    {
+        mainMenuItems = MainMenu.GetItems();
+        shortcutItems = MainToolbar.GetItems();
+
+        // חיבור האירועים לכל הכפתורים
+        foreach (var item in shortcutItems)
+        {
+            item.OnClick = HandleShortcutClick;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await WindowManager.Initialize(dockviewContainer);
+        }
+    }
+
+    private async void HandleShortcutClick(ToolStripItem item)
+    {
+        if (item.Tag == null) return;
+        string tag = item.Tag.ToString();
+
+        // טיפול במקרים מיוחדים שאינם פאנלים רגילים
+        if (tag == "Popup")
+        {
+            // שימוש בפורמט החדש: Show(type, params, title)
+            PopupService.Show(typeof(EditUserForm), null, "חלון כללי");
+            return;
+        }
+
+        // יצירת פאנל דרך המפעל
+        var panel = PanelFactory.CreatePanel(tag);
+        if (panel != null)
+        {
+            await WindowManager.OpenPanelAsync(panel);
+        }
+    }
+}

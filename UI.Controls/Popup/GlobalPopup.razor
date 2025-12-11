@@ -1,0 +1,61 @@
+﻿@using TimeTable.Services
+@using TimeTable.Models
+@implements IDisposable
+@inject PopupService PopupService
+@inject IJSRuntime JSRuntime
+
+@foreach (var popup in PopupService.Popups)
+{
+    var zIndexOverlay = 3000 + (PopupService.Popups.ToList().IndexOf(popup) * 10);
+    var zIndexContent = zIndexOverlay + 1;
+
+    <div class="popup-overlay" style="z-index: @zIndexOverlay;"></div>
+
+    <div class="popup-content"
+         style="z-index: @zIndexContent;
+                        width: @(popup.Width)px;
+                        @(popup.Height.HasValue ? $"height: {popup.Height}px;" : "")
+                        @(popup.IsCentered ? "" : "top: 10%; left: 10%; transform: none;")"
+         @ref="popupElements[popup.Id]"
+         @key="popup.Id">
+
+        <div class="popup-header">
+            <h3>@popup.Title</h3>
+            <button class="close-btn" @onclick="PopupService.Close">✖</button>
+        </div>
+
+        <div class="popup-body" style="@(popup.Height.HasValue ? $"max-height: {popup.Height - 60}px;" : "")">
+            <DynamicComponent Type="popup.ComponentType" Parameters="popup.Parameters" />
+        </div>
+    </div>
+}
+
+@code {
+    private Dictionary<Guid, ElementReference> popupElements = new();
+
+    protected override void OnInitialized()
+    {
+        PopupService.OnChange += StateHasChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        foreach (var popup in PopupService.Popups)
+        {
+            if (popupElements.ContainsKey(popup.Id))
+            {
+                var element = popupElements[popup.Id];
+                try
+                {
+                    await JSRuntime.InvokeVoidAsync("makeElementDraggable", element);
+                }
+                catch { }
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        PopupService.OnChange -= StateHasChanged;
+    }
+}

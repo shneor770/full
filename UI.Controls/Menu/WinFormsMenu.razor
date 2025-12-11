@@ -1,0 +1,65 @@
+﻿@using TimeTable.UI.Controls.BaseTools
+@namespace TimeTable.UI.Controls.Menu
+@if (IsAnyDropDownOpen)
+{
+    <div class="wf-overlay" @onclick="CloseAllMenus"></div>
+}
+
+<!-- הוספת המחלקה rtl-mode לפי הפרמטר -->
+<div class="wf-toolbar-container @(EnableRtl ? "rtl-mode" : "")">
+    @foreach (var item in Items)
+    {
+        if (!item.Visible) continue;
+
+        if (item is ToolStripSeparator)
+        {
+            <div class="wf-separator"></div>
+            continue;
+        }
+
+        if (item is ToolStripDropDownButton ddBtn)
+        {
+            <div class="wf-item @(ddBtn.Enabled ? "" : "disabled") @(ddBtn.IsDropDownOpen ? "open" : "")"
+                 @onclick="() => ToggleMenu(ddBtn)"
+                 @onclick:stopPropagation="true">
+
+                @if (!string.IsNullOrEmpty(ddBtn.ImageUrl))
+                {
+                    <img src="@ddBtn.ImageUrl" class="wf-icon" />
+                }
+                <span>@ddBtn.Text</span>
+
+                @if (ddBtn.IsDropDownOpen)
+                {
+                    <div class="wf-dropdown-menu">
+                        @foreach (var child in ddBtn.DropDownItems)
+                        {
+                            @RenderMenuItem(child)
+                        }
+                    </div>
+                }
+            </div>
+            continue;
+        }
+
+        if (item is ToolStripButton btn)
+        {
+            <div class="wf-item @(btn.Enabled ? "" : "disabled")"
+                 @onclick="() => HandleButtonClick(btn)"
+                 title="@btn.Text">
+
+                @if (!string.IsNullOrEmpty(btn.ImageUrl))
+                {
+                    <img src="@btn.ImageUrl" class="wf-icon" />
+                }
+
+                <!-- הצגת טקסט רק אם ShowText הוא true -->
+                @if (ShowText)
+                {
+                    <span>@btn.Text</span>
+                }
+            </div>
+        }
+    }
+</div>
+

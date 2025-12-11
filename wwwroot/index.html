@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TimeTable</title>
+    <base href="/" />
+    <link href="TimeTable.styles.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/app.css" />
+</head>
+
+<body>
+    <div id="app">
+        <svg class="loading-progress">
+            <circle r="40%" cx="50%" cy="50%" />
+            <circle r="40%" cx="50%" cy="50%" />
+        </svg>
+        <div class="loading-progress-text"></div>
+    </div>
+
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="" class="reload">Reload</a>
+        <a class="dismiss">🗙</a>
+    </div>
+    <script src="_framework/blazor.webassembly.js"></script>
+    <script src="packages/dockview-core/dist/dockview-core.js"></script>
+    <script src="js/dockviewInterop.js"></script>
+    <script>
+        window.makeElementDraggable = (element) => {
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+
+            const header = element.querySelector('.popup-header');
+
+            // פונקציית העזר לתחילת הגרירה
+            const dragMouseDown = (e) => {
+                e.preventDefault();
+                // קבלת מיקום העכבר ההתחלתי (ללא window.event)
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+
+                // המרת המיקום מ-Transform ל-Absolute כדי לאפשר גרירה חלקה
+                const rect = element.getBoundingClientRect();
+                element.style.position = "absolute";
+                element.style.left = rect.left + "px";
+                element.style.top = rect.top + "px";
+                element.style.transform = "none";
+                element.style.margin = "0";
+
+                // הצמדת אירועים לכל המסמך (כדי שלא נאבד פוקוס בגרירה מהירה)
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+            };
+
+            // פונקציית הגרירה עצמה
+            const elementDrag = (e) => {
+                e.preventDefault();
+
+                // חישוב התזוזה
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+
+                // עדכון המיקום החדש
+                element.style.top = (element.offsetTop - pos2) + "px";
+                element.style.left = (element.offsetLeft - pos1) + "px";
+            };
+
+            // סיום הגרירה
+            const closeDragElement = () => {
+                document.onmouseup = null;
+                document.onmousemove = null;
+            };
+
+            // חיבור האירוע הראשוני לאלמנט
+            if (header) {
+                header.onmousedown = dragMouseDown;
+                header.style.cursor = 'move';
+            } else {
+                element.onmousedown = dragMouseDown;
+            }
+        }
+    </script>
+</body>
+
+</html>
